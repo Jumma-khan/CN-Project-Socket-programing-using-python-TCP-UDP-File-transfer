@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>CN Project - ALL 3 WORKING!</title>
+    <style>
+        body {font-family: Arial; background:#f0f8ff; text-align:center; padding:20px;}
+        button {padding:15px 30px; margin:10px; font-size:18px; background:#3498db; color:white; border:none; border-radius:10px; cursor:pointer;}
+        .box {width:45%; background:#000; color:#0f0; padding:20px; height:480px; overflow-y:auto; border-radius:15px; font-family:Consolas; display:inline-block; vertical-align:top; margin:10px;}
+        .title {background:#2c3e50; color:white; padding:10px; border-radius:10px; margin:-20px -20px 15px -20px;}
+        input[type="text"] {padding:15px; width:40%; font-size:18px; border-radius:10px;}
+        button.send {background:#27ae60;}
+        button.file {background:#e67e22;}
+    </style>
+</head>
+<body>
+    <h1>Computer Networks Project</h1>
+    <h2>TCP + UDP + File Transfer - ALL 100% WORKING!</h2>
+    <p><b>Group Members:</b> Haseeb | Moiz | Jumma Khan | Basit | Diyan | <b></b></p>
+
+    <button onclick="start('tcp')">TCP Chat</button>
+    <button onclick="start('udp')">UDP Chat</button>
+    <button onclick="start('file')">File Transfer</button>
+
+    <div style="display:flex; justify-content:center;">
+        <div class="box"><div class="title">SERVER</div><div id="server">Click a button...</div></div>
+        <div class="box"><div class="title">CLIENT (YOU)</div><div id="client">Ready</div></div>
+    </div>
+
+    <div>
+        <input type="text" id="msg" placeholder="Type message..." onkeypress="if(event.key==='Enter') send()">
+        <button class="send" onclick="send()">SEND</button>
+        <br><br>
+        <input type="file" id="fileInput">
+        <button class="file" onclick="upload()">SEND FILE</button>
+    </div>
+
+    <script>
+        let type = "tcp";
+        let interval;
+        function start(t) {
+            type = t;
+            fetch("/start", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({choice:t})});
+            if(interval) clearInterval(interval);
+            interval = setInterval(() => {
+                fetch("/logs").then(r=>r.json()).then(d => {
+                    document.getElementById("server").innerHTML = d.server.join("<br>");
+                    document.getElementById("client").innerHTML = d.client.join("<br>");
+                });
+            }, 800);
+        }
+        function send() {
+            let msg = document.getElementById("msg").value.trim();
+            if(msg) {
+                fetch("/send", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({msg, type})});
+                document.getElementById("msg").value = "";
+            }
+        }
+        function upload() {
+            let file = document.getElementById("fileInput").files[0];
+            if(!file) { alert("Choose a file!"); return; }
+            let form = new FormData();
+            form.append("file", file);
+            fetch("/upload", {method:"POST", body:form})
+                .then(() => document.getElementById("fileInput").value = "");
+        }
+    </script>
+</body>
+</html>
